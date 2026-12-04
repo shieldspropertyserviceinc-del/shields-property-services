@@ -77,9 +77,9 @@
                 <select id="bk-plan" name="plan">
                   <option>Not sure yet</option>
                   <optgroup label="Snow clearing">
-                  <option>Essential — $120/mo</option>
-                  <option selected>Complete — $150/mo</option>
-                  <option>Premium — $200/mo</option>
+                  <option value="Essential — $120/mo">Essential — $120/mo · clears at 6 cm</option>
+                  <option selected value="Complete — $150/mo">Complete — $150/mo · clears at 4 cm</option>
+                  <option value="Premium — $200/mo">Premium — $200/mo · clears at 2 cm</option>
                   <option>Per visit — $45/visit</option>
                   <option>Priority clearing — free estimate</option>
                   <option>Roof-edge clearing — $50 add-on / $75</option>
@@ -154,6 +154,14 @@
                     <p style="font-weight:700;margin:12px 0 6px">Vehicle snow brushing <span style="font-weight:400;color:var(--muted)">— we brush the snow off vehicles in the driveway, only when you ask</span></p>
                     <label class="bk-addon"><input type="radio" name="addon-vehicle" id="bk-addon-vehicle" value="Vehicle snow brushing — complimentary"> <span>Yes, brush my vehicle(s) — complimentary</span></label>
                     <label class="bk-addon"><input type="radio" name="addon-vehicle" id="bk-addon-vehicle-no"> <span>No vehicle brushing</span></label>
+                  </div>
+                </div></div>
+              <div class="field"><span style="font-weight:700">Photo confirmation <span style="font-weight:400;color:var(--muted)">— a photo after every clearing, so you can see it is done</span></span>
+                <div class="bk-addons">
+                  <div class="bk-choice">
+                    <label class="bk-addon"><input type="radio" name="photo-confirmation" id="bk-photo-text" value="Text message" checked> <span>Text message</span></label>
+                    <label class="bk-addon"><input type="radio" name="photo-confirmation" id="bk-photo-email" value="Email"> <span>Email</span></label>
+                    <label class="bk-addon"><input type="radio" name="photo-confirmation" id="bk-photo-no" value="No photo updates"> <span>No photo updates</span></label>
                   </div>
                 </div></div>
               <div class="field"><label for="bk-notes">Anything we should know? <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea id="bk-notes" name="notes" placeholder="Gate codes, parking notes, pets, preferred start date…"></textarea></div>
@@ -367,7 +375,7 @@
       if(plan){var sel=document.getElementById('bk-plan');
         if(sel){var want=plan.replace('Per-visit','Per visit');
           for(var i=0;i<sel.options.length;i++){var tx=sel.options[i].text;
-            if(tx===plan||tx.indexOf(want+' —')===0){sel.selectedIndex=i;break;}}}}
+            if(tx===plan||sel.options[i].value===plan||tx.indexOf(want+' —')===0){sel.selectedIndex=i;break;}}}}
     }catch(e){}
   })();
 
@@ -412,44 +420,53 @@
   if(bookForm){
     var dateInput=document.getElementById('bk-date');
     if(dateInput){dateInput.min=(function(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());})();}
+    var v=function(id){var el=document.getElementById(id);return el?el.value.trim():'';};
+    /* Standard POST to FormSubmit (Dec 3, 2026): the AJAX endpoint cannot send the
+       customer autoresponse, so the form posts normally (reCAPTCHA interstitial),
+       FormSubmit emails the confirmation, then redirects back here with ?sent=1. */
+    if(/[?&]sent=1(&|$)/.test(location.search)){
+      var saved=null;
+      try{saved=JSON.parse(sessionStorage.getItem('bk-sent')||'null');sessionStorage.removeItem('bk-sent');}catch(e){}
+      bookForm.hidden=true;bookForm.style.display='none';
+      var done=document.getElementById('bk-done');
+      if(!done){done=document.createElement('div');done.id='bk-done';done.innerHTML='<h2>Request received!</h2><p>Thanks, <span class="bk-done-name">there</span> — your booking request is on its way. We will text or email you within 24 hours to arrange your free estimate — online or in-person, your choice, and a confirmation email is headed to your inbox now.</p><p class="bk-summary"></p><p class="map-note">Need us sooner? Call or text <a href="tel:+14313421575">(431) 342-1575</a>.</p>';bookForm.parentNode.insertBefore(done,bookForm.nextSibling);}
+      if(done.parentNode!==bookForm.parentNode){bookForm.parentNode.insertBefore(done,bookForm.nextSibling);}
+      var dn=done.querySelector('.bk-done-name');if(dn&&saved&&saved.name)dn.textContent=saved.name;
+      var sumEl=done.querySelector('.bk-summary');if(sumEl&&saved&&saved.summary)sumEl.textContent=saved.summary;
+      done.hidden=false;done.removeAttribute('hidden');done.style.display='block';
+      done.scrollIntoView({behavior:'smooth',block:'center'});
+      if(window.history&&history.replaceState){history.replaceState(null,'',location.pathname);}
+    }
     bookForm.addEventListener('submit',function(e){
     e.preventDefault();
-    var v=function(id){var el=document.getElementById(id);return el?el.value.trim():'';};
     var btn=bookForm.querySelector('button[type="submit"]');
     btn.disabled=true;btn.textContent='Sending…';
     var firstName=(v('bk-name').split(' ')[0]||'there');
     var addons=[];['bk-addon-windrow','bk-addon-sanding','bk-addon-icemelt','bk-addon-roof','bk-addon-vehicle'].forEach(function(id){var c=document.getElementById(id);if(c&&c.checked){addons.push(c.value);}});
-    var planSummary=function(p){if(p.indexOf('Essential')===0){return 'Essential — $120/mo · clears at 6 cm of snow · within 15 hours of snowfall ending';}if(p.indexOf('Complete')===0){return 'Complete — $150/mo · clears at 4 cm · windrow clearing + ice scraping included · within 15 hours of snowfall ending';}if(p.indexOf('Premium')===0){return 'Premium — $200/mo · clears at 2 cm · windrow clearing, ice scraping + sanding included · within 15 hours of snowfall ending';}if(p.indexOf('Per visit')===0){return 'Per-visit clearing — $45/visit · within 12 hours of your request';}return p+' — free estimate; we will confirm the details when we contact you';};
+    var _plan=v('bk-plan');
+    if(_plan.indexOf('Complete')===0||_plan.indexOf('Premium')===0){addons=addons.map(function(a){return a==='Windrow clearing — $25/visit'?'Windrow clearing — included with your plan':a;});}
+    if(_plan.indexOf('Premium')===0){addons=addons.map(function(a){if(a==='Sanding — $10/application')return 'Sanding — included with Premium';if(a==='Ice melt — $15/application')return 'Ice melt — included with Premium';return a;});}
+    var photoPref=function(){var ids=['bk-photo-text','bk-photo-email','bk-photo-no'];for(var i=0;i<ids.length;i++){var c=document.getElementById(ids[i]);if(c&&c.checked)return c.value;}return 'Text message';};
+    var photoSummary=function(){var p=photoPref();return p==='No photo updates'?'No photo updates':'Photo confirmation by '+(p==='Email'?'email':'text');};
+    var fmtDate=function(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return s;var d=new Date(+m[1],+m[2]-1,+m[3]);return d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',year:'numeric'});};
+    var planSummary=function(p){if(p.indexOf('Essential')===0){return 'Essential — $120/mo · clears at 6 cm of snow · within 15 hours of snowfall ending';}if(p.indexOf('Complete')===0){return 'Complete — $150/mo · clears at 4 cm · windrow clearing + ice scraping included · within 15 hours of snowfall ending';}if(p.indexOf('Premium')===0){return 'Premium — $200/mo · clears at 2 cm · windrow clearing, ice scraping, sanding + ice melt included · within 15 hours of snowfall ending';}if(p.indexOf('Per visit')===0){return 'Per-visit clearing — $45/visit · within 12 hours of your request';}return p+' — free estimate; we will confirm the details when we contact you';};
     var payload={
       _subject:'New booking request — '+v('bk-name'),
       _template:'table',
-      _captcha:'false',
-      _autoresponse:'Hi '+firstName+',\n\nThanks for your booking request with Shields Property Services! We have received it and will text or email you within 24 hours to arrange your free estimate — online or in-person, your choice.\n\nYour booking:\n'+planSummary(v('bk-plan'))+'\nAddress: '+v('bk-address')+(v('bk-postal')?', '+v('bk-postal'):'')+'\nPreferred visit: '+v('bk-date')+' ('+v('bk-time')+')\nEstimate: '+v('bk-esttype')+'\n'+(addons.length?('Add-ons: '+addons.join('; ')+'\n'):'')+'\nNeed us sooner? Call or text (431) 342-1575.\n\n— Nicholas Shields, Shields Property Services',
+      _next:'https://shieldspropertyservices.ca/book?sent=1',
+      _autoresponse:'Hi '+firstName+',\n\nThanks for your booking request with Shields Property Services! We have received it and will text or email you within 24 hours to arrange your free estimate — online or in-person, your choice.\n\nYour booking:\n'+planSummary(v('bk-plan'))+'\nAddress: '+v('bk-address')+(v('bk-postal')?', '+v('bk-postal'):'')+'\nPreferred visit: '+v('bk-date')+' ('+v('bk-time')+')\nEstimate: '+v('bk-esttype')+'\n'+(addons.length?('Add-ons: '+addons.join('; ')+'\n'):'')+'Photo confirmation: '+photoPref()+'\n\nNeed us sooner? Call or text (431) 342-1575.\n\n— Nicholas Shields, Shields Property Services',
       name:v('bk-name'),email:v('bk-email'),phone:v('bk-phone'),
       plan:v('bk-plan'),address:v('bk-address'),
       preferred_date:v('bk-date'),preferred_time:v('bk-time'),
       estimate_type:v('bk-esttype'),
-      notes:v('bk-notes'),source:v('bk-source'),postal_code:v('bk-postal'),addons:addons.join('; ')||'None selected',_honey:v('bk-honey')
+      notes:v('bk-notes'),source:v('bk-source'),postal_code:v('bk-postal'),addons:addons.join('; ')||'None selected',photo_confirmation:photoPref(),_honey:v('bk-honey')
     };
-    fetch('https://formsubmit.co/ajax/shieldspropertyserviceinc@gmail.com',{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)
-    }).then(function(r){return r.json();}).then(function(j){
-      if(j&&(j.success===true||j.success==='true')){
-        bookForm.hidden=true;bookForm.style.display='none';
-        var done=document.getElementById('bk-done');
-        if(!done){done=document.createElement('div');done.id='bk-done';done.innerHTML='<h2>Request received!</h2><p>Thanks, <span class="bk-done-name">there</span> — your booking request is on its way. We will text or email you within 24 hours to arrange your free estimate — online or in-person, your choice, and a confirmation email is headed to your inbox now.</p><p class="bk-summary" id="bk-summary"></p><p class="map-note">Need us sooner? Call or text <a href="tel:+14313421575">(431) 342-1575</a>.</p>';bookForm.parentNode.insertBefore(done,bookForm.nextSibling);}
-        if(done.parentNode!==bookForm.parentNode){bookForm.parentNode.insertBefore(done,bookForm.nextSibling);}
-        var dn=done.querySelector('.bk-done-name');if(dn)dn.textContent=firstName;
-        var sumEl=done.querySelector('.bk-summary');if(sumEl){sumEl.textContent='Your booking: '+planSummary(v('bk-plan'))+(addons.length?'. Add-ons: '+addons.join('; '):'');}
-        done.hidden=false;done.removeAttribute('hidden');done.style.display='block';
-        done.scrollIntoView({behavior:'smooth',block:'center'});
-      }else{throw new Error('send-failed');}
-    }).catch(function(){
-      var body='Name: '+v('bk-name')+'\nPhone: '+v('bk-phone')+'\nEmail: '+v('bk-email')+'\nPlan: '+v('bk-plan')+'\nAddress to clear: '+v('bk-address')+'\nPreferred visit date: '+v('bk-date')+'\nPreferred time: '+v('bk-time')+'\nEstimate type: '+v('bk-esttype')+'\nPostal code: '+v('bk-postal')+'\nAdd-ons: '+(addons.join('; ')||'None selected')+'\nNotes: '+v('bk-notes')+'\nSource: '+v('bk-source');
-      location.href='mailto:shieldspropertyserviceinc@gmail.com?subject='+encodeURIComponent('Booking request — '+v('bk-name'))+'&body='+encodeURIComponent(body);
-      btn.disabled=false;btn.textContent='Send booking request';
-    });
+    try{sessionStorage.setItem('bk-sent',JSON.stringify({name:firstName,summary:'Your booking: '+planSummary(v('bk-plan'))+(addons.length?'. Add-ons: '+addons.join('; '):'')+'. Preferred visit: '+fmtDate(v('bk-date'))+' ('+v('bk-time')+') · '+v('bk-esttype')+' · '+photoSummary()}));}catch(err){}
+    var f=document.createElement('form');
+    f.method='POST';f.action='https://formsubmit.co/shieldspropertyserviceinc@gmail.com';f.style.display='none';
+    Object.keys(payload).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=payload[k];f.appendChild(i);});
+    document.body.appendChild(f);
+    f.submit();
   });}
 
   (function(){
