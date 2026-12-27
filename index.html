@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -93,6 +93,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="site-shell">
   <div class="top-wrap">
+  <div class="announce-bar"><div class="wrap announce-in"><p class="announce-desktop">Jan–Mar Transcona Routes Open: Book by Dec 31 and get any remaining December storms cleared free · 10 spots left</p><p class="announce-mobile">Book Jan–Mar by Dec 31: Rest of Dec cleared FREE · 10 spots left</p><a class="announce-btn" href="book.html">Claim a Spot</a></div></div>
   <div class="site-search" id="site-search">
     <div class="wrap">
       <div class="field" style="margin-bottom:0"><label for="site-search-input">Search the site</label>
@@ -133,16 +134,17 @@
       </div>
 
                   <section class="section"><div class="wrap">
-        <div class="earlybird-banner" id="earlybird-banner">
-      <button class="earlybird-close" id="earlybird-close" aria-label="Dismiss">&times;</button>
-      <div class="earlybird-text"><strong>🐦 Early-bird:</strong> first 5 prepaid seasons save up to $120. Plus our first season customer gets an extra 35% off — one only.</div>
-      <a class="button dark" href="pricing.html">See early-bird rates</a>
+        <div class="hero-promo">
+      <p class="promo-eyebrow">Mid-Winter Signup Bonus · Ends Dec 31</p>
+      <h2>Start your Jan–Mar plan today—we'll cover the rest of December free.</h2>
+      <p>Book any monthly Transcona snow removal plan before midnight on December 31 and every triggering snowfall through New Year's Eve is on us. We cap our route inside Gunn, Dugald, Plessis, and the Perimeter so your driveway stays cleared within 15 hours of snowfall ending.</p>
+      <div class="actions"><a class="button primary" href="book.html">Claim a Jan–Mar Route Spot</a><a class="promo-alt" href="book.html">Or book a $45 single clearing &rarr;</a></div>
     </div>
     <h2 class="section-title">FIND WHAT YOU NEED.</h2>
         <p class="section-intro">Everything's one tap away.</p>
         <div class="services">
           <a class="service link-card" href="storm.html"><span class="num">&#10052;</span><h3>Storm Tracker</h3><p>Live snowfall status and 3-day forecast for Transcona.</p></a>
-          <a class="service link-card" href="offers.html"><span class="num">&#127873;</span><h3>Offers &amp; Deals</h3><p>Early-bird rates, the first-customer exclusive, referrals and the senior discount.</p></a>
+          <a class="service link-card" href="offers.html"><span class="num">&#127873;</span><h3>Offers &amp; Deals</h3><p>Mid-winter signup bonus, referrals and the senior discount.</p></a>
           <a class="service link-card" href="businesses.html"><span class="num">&#127978;</span><h3>For Businesses</h3><p>Storefront walkway clearing for Transcona shops and offices — free estimate.</p></a>
           <a class="service link-card" href="landlords.html"><span class="num">&rarr;</span><h3>For Landlords</h3><p>Snow clearing for rental properties — every property on the route, one monthly invoice.</p></a>
           <a class="service link-card" href="seniors.html"><span class="num">&#128116;</span><h3>For Seniors</h3><p>10% off every plan at age 55+, and no more shovelling.</p></a>
@@ -382,18 +384,6 @@
       title.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
     });
   }
-  (function(){
-    var banner=document.getElementById('earlybird-banner'),closeBtn=document.getElementById('earlybird-close');
-    if(!banner||!closeBtn)return;
-    try{
-      if(localStorage.getItem('sps-earlybird-dismissed')==='1'){banner.style.display='none';return;}
-    }catch(e){}
-    closeBtn.addEventListener('click',function(){
-      banner.style.display='none';
-      try{localStorage.setItem('sps-earlybird-dismissed','1');}catch(e){}
-    });
-  })();
-
   (function(){
     var form=document.getElementById('area-form');
     if(!form)return;
