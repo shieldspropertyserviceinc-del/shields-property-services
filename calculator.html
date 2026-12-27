@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#3A9ACD" />
-  <meta name="description" content="Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with early-bird and senior discounts. Transcona, Winnipeg." />
+  <meta name="description" content="Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with senior discounts. Transcona, Winnipeg." />
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Shields Property Services" />
   <meta property="og:title" content="Cost Calculator | Shields Property Services" />
-  <meta property="og:description" content="Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with early-bird and senior discounts. Transcona, Winnipeg." />
+  <meta property="og:description" content="Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with senior discounts. Transcona, Winnipeg." />
   <meta property="og:url" content="https://shieldspropertyservices.ca/calculator" />
   <meta property="og:image" content="https://shieldspropertyservices.ca/og-share.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Cost Calculator | Shields Property Services" />
-  <meta name="twitter:description" content="Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with early-bird and senior discounts. Transcona, Winnipeg." />
+  <meta name="twitter:description" content="Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with senior discounts. Transcona, Winnipeg." />
   <meta name="twitter:image" content="https://shieldspropertyservices.ca/og-share.jpg" />
   <link rel="canonical" href="https://shieldspropertyservices.ca/calculator" />
   <meta name="robots" content="index, follow" />
@@ -24,9 +24,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "WebPage", "name": "Cost Calculator | Shields Property Services", "description": "Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with early-bird and senior discounts. Transcona, Winnipeg.", "url": "https://shieldspropertyservices.ca/calculator", "isPartOf": {"@type": "WebSite", "name": "Shields Property Services", "url": "https://shieldspropertyservices.ca/"}} 
+  {"@context": "https://schema.org", "@type": "WebPage", "name": "Cost Calculator | Shields Property Services", "description": "Snow clearing cost calculator: compare Essential, Complete, Premium and per-visit pricing with senior discounts. Transcona, Winnipeg.", "url": "https://shieldspropertyservices.ca/calculator", "isPartOf": {"@type": "WebSite", "name": "Shields Property Services", "url": "https://shieldspropertyservices.ca/"}} 
   </script>
   <title>Cost Calculator | Shields Property Services</title>
 </head>
@@ -34,6 +34,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="site-shell">
   <div class="top-wrap">
+  <div class="announce-bar"><div class="wrap announce-in"><p class="announce-desktop">Jan–Mar Transcona Routes Open: Book by Dec 31 and get any remaining December storms cleared free · 10 spots left</p><p class="announce-mobile">Book Jan–Mar by Dec 31: Rest of Dec cleared FREE · 10 spots left</p><a class="announce-btn" href="book.html">Claim a Spot</a></div></div>
   <div class="site-search" id="site-search">
     <div class="wrap">
       <div class="field" style="margin-bottom:0"><label for="site-search-input">Search the site</label>
@@ -73,14 +74,13 @@
             <input id="calc-visits" type="number" min="1" max="60" value="20">
             <p class="map-note">Your best guess — Winnipeg averages about 20–25 trigger-worthy snowfalls a season. Adjust it and watch the math change.</p></div>
           <div class="calc-toggles">
-            <label class="calc-toggle"><input type="checkbox" id="calc-earlybird"> Early-bird prepay <span class="map-note">First 5 prepaid seasons: $432 / $525 / $680</span></label>
             <label class="calc-toggle"><input type="checkbox" id="calc-senior"> Senior discount <span class="map-note">10% off</span></label>
           </div>
-          <p class="map-note" style="margin-top:10px">Seniors 55+: the 10% senior discount also applies on top of early-bird prepaid rates — tick both boxes to see the combined season price.</p>
+          <p class="map-note" style="margin-top:10px">Seniors 55+: tick the senior discount box to see your season price with 10% off.</p>
           <div class="calc-results" id="calc-results" aria-live="polite"></div>
           <div class="actions" style="margin-top:20px"><a class="button primary" id="calc-book" href="book.html">Book this plan</a></div>
         </div>
-        <p class="sources">Season runs December–March (4 months). Per-visit comparison uses your estimated visit count. Early-bird rates apply to the first 5 prepaid full-season customers; the first-customer 35% bonus is not included in this estimate — <a href="contact.html">ask us</a> if it is still available. Final price confirmed at your free estimate — online or in-person.</p>
+        <p class="sources">Season runs December–March (4 months). Per-visit comparison uses your estimated visit count. Book a Jan–Mar plan by Dec 31 and any remaining December storms are cleared free. Final price confirmed at your free estimate — online or in-person.</p>
       </div></div>
     </div>
   </main>
@@ -224,19 +224,17 @@
   })();
 
   var cp=document.getElementById('calc-plan'),cv=document.getElementById('calc-visits'),
-      ce=document.getElementById('calc-earlybird'),cs=document.getElementById('calc-senior'),
+      cs=document.getElementById('calc-senior'),
       cr=document.getElementById('calc-results'),cb=document.getElementById('calc-book');
-  var EB={120:432,150:525,200:680};
   var PN={120:'Essential',150:'Complete',200:'Premium',45:'Per-visit'};
   function money(n){return '$'+n.toFixed(2).replace(/\.00$/,'');}
   function calc(){
     if(!cp||!cr)return;
     var plan=parseFloat(cp.value),visits=Math.min(60,Math.max(1,parseInt(cv.value)||20));
-    var eb=ce&&ce.checked,sr=cs&&cs.checked;
+    var sr=cs&&cs.checked;
     var seasonal,perVisit=visits*45,note='';
     if(plan===45){seasonal=perVisit;}
-    else if(eb){seasonal=EB[plan];note='Early-bird prepaid rate. ';}
-    else{seasonal=plan*5;}
+    else{seasonal=plan*4;}
     if(sr){seasonal=seasonal*0.9;note+='Senior discount applied. ';}
     var eff=seasonal/visits;
     var save=perVisit-seasonal;
@@ -254,7 +252,7 @@
       cb.textContent='Book '+pname;
     }
   }
-  [cp,cv,ce,cs].forEach(function(el){if(el)el.addEventListener('input',calc);if(el)el.addEventListener('change',calc);});
+  [cp,cv,cs].forEach(function(el){if(el)el.addEventListener('input',calc);if(el)el.addEventListener('change',calc);});
   calc();})();
 </script>
 </body>
